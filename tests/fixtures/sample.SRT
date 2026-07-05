@@ -1,0 +1,17 @@
+1
+00:00:00,000 --> 00:00:00,033
+<font size="28">SrtCnt : 1, DiffTime : 33ms
+2024-05-01 09:15:30.000
+[iso : 100] [shutter : 1/500.0] [fnum : 1.7] [ev : 0] [focal_len : 24.00] [latitude: 12.971599] [longitude: 77.594566] [rel_alt: 1.500 abs_alt: 812.300]</font>
+
+2
+00:00:01,000 --> 00:00:01,033
+<font size="28">SrtCnt : 2, DiffTime : 33ms
+2024-05-01 09:15:31.000
+[iso : 100] [shutter : 1/500.0] [fnum : 1.7] [ev : 0] [focal_len : 24.00] [latitude: 12.971610] [longitude: 77.594580] [rel_alt: 8.200 abs_alt: 819.000]</font>
+
+3
+00:00:02,000 --> 00:00:02,033
+<font size="28">SrtCnt : 3, DiffTime : 33ms
+2024-05-01 09:15:32.000
+[iso : 200] [shutter : 1/240.0] [fnum : 1.7] [ev : 0] [focal_len : 24.00] [latitude: 12.971625] [longitude: 77.594601] [rel_alt: 15.400 abs_alt: 826.200]</font>

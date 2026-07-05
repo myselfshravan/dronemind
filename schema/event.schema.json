@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dronemind/schema/event.schema.json",
+  "title": "dronemind run event",
+  "description": "One line of runs/<run>/events.jsonl — the pipeline's decision for a single frame.",
+  "type": "object",
+  "required": ["t", "objects", "counts", "guidance", "intent"],
+  "properties": {
+    "t": {"type": "number", "description": "Source-relative timestamp (seconds)."},
+    "objects": {"type": "integer", "minimum": 0, "description": "Tracked object count."},
+    "counts": {
+      "type": "object",
+      "description": "Object count per label.",
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "guidance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "message"],
+        "properties": {
+          "severity": {"enum": ["info", "tip", "warn"]},
+          "message": {"type": "string"}
+        }
+      }
+    },
+    "intent": {"$ref": "intent.schema.json"},
+    "scene": {"type": ["string", "null"], "description": "Optional VLM scene note."}
+  }
+}

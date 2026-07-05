@@ -1,0 +1,35 @@
+# python / uv
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+
+# model weights (downloaded on first run)
+*.pt
+*.onnx
+*.engine
+
+# runtime output
+runs/
+reports/
+footage/
+*.mp4.events.jsonl
+
+# local infra binaries
+infra/mediamtx
+infra/mediamtx.yml
+
+# os
+.DS_Store
+
+# java heap dumps from build OOMs
+*.hprof
+
+# editors
+.idea/
+.vscode/
+
+# mediamtx auto-generated certs
+auto.crt
+auto.key

@@ -1,0 +1,18 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+    repositories {
+        google()
+        mavenCentral()
+        // DJI MSDK V5 artifacts live on Maven Central; this is here for older mirrors.
+        maven { url "https://s3.amazonaws.com/android-sdk-v5/" }
+    }
+}
+rootProject.name = "dronemind-bridge"
+include ':app'

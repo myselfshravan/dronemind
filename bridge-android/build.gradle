@@ -1,0 +1,6 @@
+// Root build file. Plugin versions are modern (AGP 8.x / Kotlin 1.9.x) and work
+// with a current Android Studio; bump if Studio's sync suggests newer.
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+    id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
+}

@@ -1,0 +1,36 @@
+[project]
+name = "dronemind"
+version = "0.1.0"
+description = "Model-agnostic DJI Mini 3 agent platform: a perceive -> reason -> act loop with swappable video sources, perceptors, brains, and controllers."
+requires-python = ">=3.13"
+dependencies = [
+    "numpy>=2.1",
+    "opencv-python>=4.10",
+    "pydantic>=2.9",
+    "pyyaml>=6.0",
+    "click>=8.1",
+]
+
+# Heavy / situational deps are opt-in so the base install stays lean and the
+# offline pipeline + tests run without a GPU stack. Each impl imports its extra
+# lazily and raises a clear install hint if missing.
+[project.optional-dependencies]
+yolo = ["ultralytics>=8.3", "lap>=0.5"]          # real-time detect + track (pulls torch)
+vlm = ["httpx>=0.27", "google-genai>=1.0", "openai>=1.50", "anthropic>=0.40"]
+dashboard = ["fastapi>=0.115", "uvicorn[standard]>=0.30"]
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[project.scripts]
+dronemind = "dronemind.cli:cli"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["dronemind"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,86 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+// Read the DJI Aircraft App Key from local.properties (never commit it).
+def localProps = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) { localFile.withInputStream { localProps.load(it) } }
+def djiApiKey = localProps.getProperty('DJI_API_KEY', '')
+// Where the app pushes the drone's video (your laptop's mediamtx). Edit in local.properties.
+def laptopRtmp = localProps.getProperty('LAPTOP_RTMP', 'rtmp://192.168.1.144:1935/live/mini3')
+
+android {
+    namespace 'com.dronemind'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.dronemind'   // MUST equal the Package Name you register on developer.dji.com
+        minSdk 24
+        targetSdk 33
+        versionCode 1
+        versionName '0.1.0'
+        multiDexEnabled true
+
+        // DJI MSDK ships native libs only for these ABIs.
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+
+        // Injected into AndroidManifest as ${DJI_API_KEY}.
+        manifestPlaceholders = [DJI_API_KEY: djiApiKey]
+        // Where the bridge pushes video, read at runtime as BuildConfig.LAPTOP_RTMP.
+        buildConfigField "String", "LAPTOP_RTMP", "\"${laptopRtmp}\""
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+    buildFeatures { viewBinding true; buildConfig true }
+
+    // DJI's secneo-protected libraries must not be stripped or merged.
+    packagingOptions {
+        doNotStrip '*/*/libconstants.so'
+        doNotStrip '*/*/libdji_innertools.so'
+        doNotStrip '*/*/libdjibase.so'
+        doNotStrip '*/*/libDJICSDKCommon.so'
+        doNotStrip '*/*/libDJIFlySafeCore-CSDK.so'
+        doNotStrip '*/*/libdjifs_jni-CSDK.so'
+        doNotStrip '*/*/libsfjni-CSDK.so'
+        doNotStrip '*/*/libDJIRegister.so'
+        doNotStrip '*/*/libdjivideo.so'
+        doNotStrip '*/*/libffmpeg.so'
+        jniLibs { useLegacyPackaging true }
+        resources {
+            excludes += ['META-INF/rxjava.properties', 'assets/location_map_gcj02.png',
+                         'assets/location_map_wgs84.png']
+            pickFirsts += ['**/*.so']
+        }
+    }
+}
+
+dependencies {
+    def msdk = project.MSDK_VERSION
+
+    // Aircraft package: control the drone. Provided/networkImp are required companions.
+    implementation "com.dji:dji-sdk-v5-aircraft:$msdk"
+    compileOnly    "com.dji:dji-sdk-v5-aircraft-provided:$msdk"
+    runtimeOnly    "com.dji:dji-sdk-v5-networkImp:$msdk"
+
+    // Tiny embedded HTTP server for the bridge contract.
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
+
+    implementation 'androidx.core:core-ktx:1.13.1'
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.8.4'
+    implementation 'androidx.multidex:multidex:2.0.1'
+    implementation 'com.google.android.material:material:1.12.0'
+}

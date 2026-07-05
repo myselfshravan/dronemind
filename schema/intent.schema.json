@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dronemind/schema/intent.schema.json",
+  "title": "control intent",
+  "description": "A brain's control decision for one tick. Also the body of the Android bridge's POST /command (see bridge-android/). Motion fields are optional and only meaningful for type=move/yaw/orbit.",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": {"enum": ["none", "hold", "hover", "move", "yaw", "orbit", "rth"]},
+    "vx": {"type": "number", "description": "Body-frame forward velocity (m/s)."},
+    "vy": {"type": "number", "description": "Body-frame lateral velocity (m/s)."},
+    "vz": {"type": "number", "description": "Vertical velocity (m/s, + up)."},
+    "yaw_rate": {"type": "number", "description": "Yaw rate (deg/s, + clockwise)."},
+    "radius_m": {"type": "number", "description": "Orbit radius (type=orbit)."},
+    "speed_mps": {"type": "number", "description": "Orbit tangential speed (type=orbit)."}
+  }
+}
