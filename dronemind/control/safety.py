@@ -33,8 +33,15 @@ class Safety:
         self._cfg = cfg
 
     def review(
-        self, intent: Intent, drone: DroneState | None, *, armed: bool
+        self,
+        intent: Intent,
+        drone: DroneState | None,
+        *,
+        armed: bool,
+        link_age_s: float | None = None,
     ) -> SafetyResult:
+        """`link_age_s` is how old the newest telemetry is. None means the
+        caller has no link to measure (sim), so the check is skipped."""
         if intent.type not in _MOTION:
             return SafetyResult(intent)
 
@@ -48,6 +55,20 @@ class Safety:
                     Intent(IntentType.RTH, reason="battery below minimum"),
                     [f"battery {drone.battery_pct:.0f}% < {c.min_battery_pct:.0f}%"],
                 )
+        if link_age_s is not None and link_age_s > c.link_timeout_s:
+            return SafetyResult(
+                Intent(IntentType.RTH, reason="link stale"),
+                [f"telemetry {link_age_s:.1f}s old > {c.link_timeout_s:.1f}s"],
+            )
+        if (
+            drone is not None
+            and drone.dist_from_home_m is not None
+            and drone.dist_from_home_m > c.max_distance_m
+        ):
+            return SafetyResult(
+                Intent(IntentType.RTH, reason="too far from home"),
+                [f"{drone.dist_from_home_m:.0f} m from home > {c.max_distance_m:.0f} m"],
+            )
 
         # Disallowed (but not dangerous) -> hover in place.
         if c.require_arm and not armed:

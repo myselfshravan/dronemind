@@ -37,7 +37,9 @@ pipeline edits, ever.
   - `telemetry/` — `SrtTelemetry` (parse the .SRT sidecar), `LiveTelemetry` (T2).
 - `io/` — `overlay` (HUD), `Speaker` (macOS `say`, non-blocking), `Recorder`
   (JSONL event log + auto-clipped highlights).
-- `bridge-android/` — the T2 Kotlin MSDK Virtual-Stick bridge (documented, unbuilt).
+- `bridge-android/` — the T2 Kotlin MSDK Virtual-Stick bridge. Built and hovered once;
+  its HTTP contract is in `bridge-android/README.md`. Pure logic (`Deadman`,
+  `OnboardSafety`, `http/Contract`) has JVM tests under `app/src/test/`.
 - `schema/` — JSON contracts for the event log + control intent.
 - `infra/mediamtx.md` — run the local RTMP server + DJI Fly setup.
 

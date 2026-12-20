@@ -43,3 +43,36 @@ def test_altitude_ceiling_blocks_climb():
     result = s.review(move(vz=2.0), drone, armed=True)
     assert result.intent.params["vz"] == 0.0
     assert any("altitude" in v for v in result.violations)
+
+
+def test_stale_link_forces_rth():
+    s = Safety(SafetyConfig(link_timeout_s=1.0, require_arm=False))
+    result = s.review(move(vx=1.0), None, armed=True, link_age_s=1.5)
+    assert result.intent.type == IntentType.RTH
+    assert result.intent.reason == "link stale"
+
+
+def test_fresh_link_passes():
+    s = Safety(SafetyConfig(link_timeout_s=1.0, require_arm=False))
+    result = s.review(move(vx=1.0), None, armed=True, link_age_s=0.2)
+    assert result.intent.type == IntentType.MOVE
+
+
+def test_no_link_age_skips_the_check():
+    s = Safety(SafetyConfig(require_arm=False))
+    result = s.review(move(vx=1.0), None, armed=True)
+    assert result.intent.type == IntentType.MOVE
+
+
+def test_distance_limit_forces_rth():
+    s = Safety(SafetyConfig(max_distance_m=100.0, require_arm=False))
+    far = DroneState(timestamp=0.0, dist_from_home_m=101.0)
+    near = DroneState(timestamp=0.0, dist_from_home_m=99.0)
+    assert s.review(move(vx=1.0), far, armed=True).intent.type == IntentType.RTH
+    assert s.review(move(vx=1.0), near, armed=True).intent.type == IntentType.MOVE
+
+
+def test_rth_rails_apply_even_when_disarmed():
+    s = Safety(SafetyConfig(link_timeout_s=1.0))
+    result = s.review(move(vx=1.0), None, armed=False, link_age_s=5.0)
+    assert result.intent.type == IntentType.RTH
