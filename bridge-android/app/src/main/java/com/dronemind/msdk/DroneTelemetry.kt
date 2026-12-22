@@ -57,8 +57,14 @@ class DroneTelemetry {
     val latitude: Double? get() = lat
     val longitude: Double? get() = lon
 
-    fun toJson(): JSONObject = JSONObject().apply {
-        put("timestamp", System.currentTimeMillis() / 1000.0)
+    /**
+     * The /telemetry body. The last four fields are bridge state the laptop
+     * needs for its own safety rails. Ages and distances are computed here on
+     * the phone, so laptop/phone clock skew never matters.
+     */
+    fun toJson(armed: Boolean, distFromHome: Double?, homeSet: Boolean): JSONObject = JSONObject().apply {
+        val now = System.currentTimeMillis()
+        put("timestamp", now / 1000.0)
         putOpt("latitude", lat)
         putOpt("longitude", lon)
         putOpt("rel_altitude_m", altRel)
@@ -66,5 +72,10 @@ class DroneTelemetry {
         putOpt("speed_mps", speed)
         putOpt("heading_deg", heading)
         putOpt("battery_pct", battery?.toDouble())
+        put("armed", armed)
+        // null until the first key update arrives
+        put("telemetry_age_s", if (lastUpdateMs > 0) (now - lastUpdateMs) / 1000.0 else JSONObject.NULL)
+        put("dist_from_home_m", distFromHome ?: JSONObject.NULL)
+        put("home_set", homeSet)
     }
 }

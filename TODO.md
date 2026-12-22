@@ -20,6 +20,8 @@ Rough roadmap. Loosely ordered by how much I want it.
 - [ ] Real flight test log. Nothing past sim and a low hover has happened yet. Write down what actually works on the aircraft.
 - [ ] Battery and distance aware return home that leaves margin, not just a hard floor.
 - [ ] A proper preflight checklist in the bridge app before it will arm.
+- [ ] Known issue: the laptop's virtualstick controller does a blocking GET and POST every tick (0.5 s timeout each). If the bridge stalls, ticks stall for up to a second. It fails safe, since the bridge deadman hovers and then RTHs, but a background telemetry poller would be smoother.
+- [ ] Check on the aircraft: does the virtual stick state listener clear `armed` on a stick override, and do DJI key listeners keep firing while the drone sits still? Both are marked VERIFY.
 
 ## Interface
 
@@ -44,3 +46,4 @@ Rough roadmap. Loosely ordered by how much I want it.
 - [x] Safety envelope on both the laptop and the phone
 - [x] Editable laptop IP on the phone so a changing network needs no rebuild
 - [x] Stitch highlight clips into one video
+- [x] Bridge contract hardening: deadman counts from arming (no more instant RTH after `/arm`), `/arm` reports real success, `/disarm` hands control back, POST-only mutations, `armed` and link age in telemetry, laptop link-loss and distance rails, working `LiveTelemetry`

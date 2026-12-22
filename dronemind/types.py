@@ -132,6 +132,8 @@ class DroneState:
     iso: int | None = None
     shutter: str | None = None
     fnum: float | None = None
+    # live bridge only: metres from the takeoff point, computed on the phone
+    dist_from_home_m: float | None = None
 
 
 # ---------------------------------------------------------------------------

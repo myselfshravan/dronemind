@@ -12,12 +12,30 @@ verified against `dji-sdk/Mobile-SDK-Android-V5`.
 
 | Method / path   | Body                                    | Effect |
 |-----------------|-----------------------------------------|--------|
-| `GET  /telemetry` | —                                     | current `DroneState` JSON |
-| `POST /arm`       | `{}`                                  | enable virtual stick + advanced mode |
-| `POST /command`   | intent `{type,vx,vy,vz,yaw_rate}`     | applied for one tick (re-sent at 10 Hz) |
+| `GET  /telemetry` | none                                  | current `DroneState` JSON, plus bridge state (below) |
+| `POST /arm`       | `{}`                                  | enable virtual stick + advanced mode. Waits up to 3 s for the aircraft: **200** `{"status":"armed","armed":true}` or **503** `{"status":"arm failed: ...","armed":false}` |
+| `POST /disarm`    | `{}`                                  | disable virtual stick. The drone hovers and your RC has it. No RTH |
+| `POST /command`   | intent `{type,vx,vy,vz,yaw_rate}`     | applied for one tick (re-sent at 10 Hz). Reply includes `armed` |
 | `POST /takeoff`   | `{}`                                  | auto-takeoff |
 | `POST /land`      | `{}`                                  | auto-landing |
-| `POST /rth`       | `{}`                                  | return to home / abort |
+| `POST /rth`       | `{}`                                  | return to home / abort. Also disarms virtual stick |
+
+Anything that moves the drone is **POST only**. A GET to `/arm` or `/takeoff`
+(a browser tab, a chat link preview) gets **405** and does nothing.
+
+Extra `/telemetry` fields, all computed on the phone so clock skew never matters.
+An older laptop client just ignores them.
+
+| Field | Meaning |
+|-------|---------|
+| `armed` | true only while the aircraft has confirmed virtual stick. Goes false on a stick override, takeoff, `/disarm`, or any RTH |
+| `telemetry_age_s` | seconds since the newest DJI key update, or null before the first one |
+| `dist_from_home_m` | metres from the recorded home, or null |
+| `home_set` | whether a home point is recorded (set on app takeoff, or on arming while on the ground) |
+
+The laptop uses these as its own rails: it only sends motion while `armed` is
+true, and it calls `/rth` if telemetry goes stale for `link_timeout_s` or the
+drone is past `max_distance_m`.
 
 ## Video — the app streams it (no DJI Fly)
 
@@ -62,17 +80,29 @@ Never jump to step 5. Each step earns the next.
    ```
    You should see real battery/altitude/GPS. This proves registration + connection.
 
-2. **Props OFF — control path.** Remove the propellers. Tap **TAKEOFF** is NOT
-   needed; instead arm + nudge:
+2. **Props OFF, control path.** Remove the propellers. You do not need TAKEOFF.
+   Arm and nudge in one line, because the deadman gives you 3.5 s after arming
+   before it calls RTH if no command arrives:
    ```
-   curl -X POST http://<phone-ip>:8790/arm
+   curl -X POST http://<phone-ip>:8790/arm && \
    curl -X POST http://<phone-ip>:8790/command -d '{"type":"yaw","yaw_rate":20}'
    ```
-   Motors should spin/yaw-try. Confirms the virtual-stick pipe end to end. `POST /rth`
-   or just stop sending (deadman stops it in <1 s).
+   `/arm` should print `"armed":true`. A 503 means the aircraft refused, and the
+   reason is in the body. Motors should spin or try to yaw, which proves the
+   virtual stick pipe end to end. The yaw stops within 0.7 s of the last command.
+   Finish with `curl -X POST http://<phone-ip>:8790/disarm`.
 
 3. **Props on, hover.** Wide open space, hand on the RC. Tap **TAKEOFF** on the
-   phone. It should hover. Send `{"type":"hover"}` from the laptop — stays put.
+   phone. Takeoff turns virtual stick off, and the app re-arms it 3 s later, so
+   `/telemetry` shows `"armed":false` then `"armed":true`. Once it is true, keep
+   sending `{"type":"hover"}` at least every 0.7 s, or the deadman stops motion
+   and calls RTH after 3.5 s of silence. A simple loop works:
+   ```
+   while true; do curl -s -X POST http://<phone-ip>:8790/command -d '{"type":"hover"}'; sleep 0.3; done
+   ```
+   It should stay put. Ctrl-C the loop and it should RTH about 3.5 s later. That
+   proves the deadman. If you would rather keep it, send `/disarm` and fly it home
+   on the RC.
 
 4. **Manual nudges.** Send small `move` commands (`vx:0.5` etc.) and confirm the
    drone responds sanely and the geofence/altitude caps hold.
@@ -88,8 +118,12 @@ Never jump to step 5. Each step earns the next.
 ## Safety (enforced on-device, always)
 
 `OnboardSafety` clamps speed/yaw, holds an altitude ceiling and a geofence radius
-(from takeoff point), forces **RTH on low battery**, and a **deadman** timer stops
-motion within ~0.7 s and RTHs if the laptop goes quiet. The big red button RTHs
+(from takeoff point), and forces **RTH on low battery**. The **deadman** counts
+from the later of the last command and the moment arming was confirmed. After
+0.7 s of silence it stops motion, and after 3.5 s it calls RTH. Touching the RC
+sticks drops virtual stick on the aircraft, the bridge reports `armed:false`, and
+the laptop stops sending motion. Quitting the laptop app (`q`) sends `/disarm`,
+so the drone hovers under your RC instead of flying home. The big red button RTHs
 immediately. The Mini 3 has **no obstacle avoidance** in virtual-stick mode — fly
 with clearance.
 
