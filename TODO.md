@@ -32,7 +32,7 @@ Rough roadmap. Loosely ordered by how much I want it.
 ## Housekeeping
 
 - [ ] CI that runs the tests on push.
-- [ ] Pick a license. Probably MIT.
+- [x] Pick a license: MIT.
 - [ ] Confirm the MSDK version bits against a real flight, clean up the VERIFY comments in the bridge.
 - [ ] Screenshots and demo clips in the blog and readme.
 

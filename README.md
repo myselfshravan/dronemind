@@ -95,3 +95,7 @@ Autonomy flies a real aircraft. The controller only moves when armed, clamps spe
 - For detection, the `yolo` extra which pulls torch
 - For live video, a DJI Mini 3 and a local RTMP server
 - For autonomy, Android Studio or the command line SDK tools, a DJI developer app key, and the RC-N1 controller
+
+## License
+
+[MIT](LICENSE)
