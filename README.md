@@ -2,6 +2,8 @@
 
 Turn a DJI Mini 3 into an AI agent. It watches its own video feed, decides what to do, and can fly itself to follow a subject. The runtime brain is swappable, so it can be YOLO, a big vision language model, or plain rules.
 
+![DroneMind's detector following a person from the drone's camera at dusk](docs/media/person-tracking.gif)
+
 There is a longer story in [BLOG.md](BLOG.md), and the roadmap lives in [TODO.md](TODO.md).
 
 ```
