@@ -1,5 +1,7 @@
 # dronemind
 
+[![CI](https://github.com/myselfshravan/dronemind/actions/workflows/ci.yml/badge.svg)](https://github.com/myselfshravan/dronemind/actions/workflows/ci.yml)
+
 Turn a DJI Mini 3 into an AI agent. It watches its own video feed, decides what to do, and can fly itself to follow a subject. The runtime brain is swappable, so it can be YOLO, a big vision language model, or plain rules.
 
 ![DroneMind's detector following a person from the drone's camera at dusk](docs/media/person-tracking.gif)
